@@ -1,0 +1,305 @@
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#007bff">
+{
+  "name": "Crypto Calculator",
+  "short_name": "CryptoCalc",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#007bff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoCalc - Conversor Cripto a Fiat GRATIS</title>
+    <meta name="description" content="Convierte cualquier criptomoneda (BTC, ETH, SOL) a dólares, euros, pesos y más. ¡Rápido, gratis y en tiempo real!">
+    
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+    <link rel="icon" href="icon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX'); // CAMBIA ESTO POR TU ID
+    </script>
+
+    <style>
+        :root {
+            --primary: #007bff;
+            --success: #28a745;
+            --dark: #343a40;
+            --light: #f8f9fa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 15px;
+        }
+        .calculator { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 380px; 
+            text-align: center;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+        
+        h1 { font-size: 1.6rem; color: var(--dark); margin-bottom: 20px; }
+        label { display: block; text-align: left; margin: 12px 0 5px; font-weight: 600; color: #555; }
+        select, input { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 8px 0; 
+            border: 2px solid #e0e0e0; 
+            border-radius: 10px; 
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        select:focus, input:focus { border-color: var(--primary); outline: none; }
+        button { 
+            background: var(--primary); 
+            color: white; 
+            padding: 14px; 
+            border: none; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 18px; 
+            font-weight: bold;
+            margin: 15px 0;
+            transition: 0.3s;
+        }
+        button:hover { background: #0056b3; transform: translateY(-2px); }
+        
+        #result { 
+            margin: 20px 0; 
+            padding: 15px; 
+            background: #d4edda; 
+            border-radius: 10px; 
+            font-size: 1.3rem; 
+            color: var(--success); 
+            min-height: 50px;
+            word-wrap: break-word;
+        }
+        .affiliates {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .affiliate-btn {
+            display: inline-block;
+            margin: 8px;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .affiliate-btn:hover { background: #e9ecef; transform: scale(1.05); }
+        .binance { border-color: #f0b90b; }
+        .coinbase { border-color: #0052ff; }
+        
+        .loading { color: #6c757d; font-style: italic; }
+        footer { margin-top: 20px; font-size: 0.8rem; color: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>CryptoCalc</h1>
+        <p style="color:#666; font-size:0.9rem; margin-bottom:15px;">Convierte cripto a fiat en tiempo real</p>
+
+        <label>Desde:</label>
+        <select id="fromCurrency"></select>
+
+        <label>Cantidad:</label>
+        <input type="number" id="amount" placeholder="Ej: 0.5" step="0.00000001" min="0">
+
+        <label>A:</label>
+        <select id="toCurrency"></select>
+
+        <button onclick="convert()">CONVERTIR</button>
+
+        <div id="result">Ingresa una cantidad y selecciona monedas</div>
+
+        <div class="affiliates">
+            <p style="font-size:0.9rem; color:#666; margin-bottom:10px;">¿Quieres comprar o vender?</p>
+            <a href="https://accounts.binance.com/register?ref=CPA_00E5N1W4N1" target="_blank" class="affiliate-btn binance" onclick="gtag('event','click_affiliate',{type:'binance'})">
+                Binance
+            </a>
+            <a href="https://www.coinbase.com/join/5c1d7f1d5e1c1f001f5b5e5d?src=referral-link" target="_blank" class="affiliate-btn coinbase" onclick="gtag('event','click_affiliate',{type:'coinbase'})">
+                Coinbase
+            </a>
+        </div>
+
+        <footer>
+            Precios por <a href="https://coingecko.com" target="_blank" style="color:var(--primary); text-decoration:none;">CoinGecko</a>
+        </footer>
+    </div>
+
+    <!-- PWA Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js');
+            });
+        }
+    </script>
+
+    <script>
+        let cryptos = [];
+        let fiats = [];
+
+        async function loadCurrencies() {
+            try {
+                const [cryptoRes, fiatRes] = await Promise.all([
+                    fetch('https://api.coingecko.com/api/v3/coins/list?include_platform=false'),
+                    fetch('https://api.coingecko.com/api/v3/simple/supported_vs_currencies')
+                ]);
+                const allCryptos = await cryptoRes.json();
+                fiats = await fiatRes.json();
+
+                cryptos = allCryptos
+                    .filter(c => c.name && c.symbol)
+                    .slice(0, 150)
+                    .map(c => ({ id: c.id, name: `${c.name} (${c.symbol.toUpperCase()})` }));
+
+                populateSelect('fromCurrency', cryptos, fiats);
+                populateSelect('toCurrency', cryptos, fiats);
+
+                document.getElementById('fromCurrency').value = 'bitcoin';
+                document.getElementById('toCurrency').value = 'usd';
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<span class="loading">Error de conexión. Intenta más tarde.</span>';
+            }
+        }
+
+        function populateSelect(selectId, cryptos, fiats) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Selecciona moneda</option>';
+
+            // Criptos
+            const cryptoGroup = document.createElement('optgroup');
+            cryptoGroup.label = 'Criptomonedas';
+            cryptos.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = c.name;
+                cryptoGroup.appendChild(opt);
+            });
+            select.appendChild(cryptoGroup);
+
+            // Fiats
+            const fiatGroup = document.createElement('optgroup');
+            fiatGroup.label = 'Monedas Fiat';
+            fiats.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f;
+                opt.textContent = f.toUpperCase();
+                fiatGroup.appendChild(opt);
+            });
+            select.appendChild(fiatGroup);
+        }
+
+        async function convert() {
+            const from = document.getElementById('fromCurrency').value;
+            const to = document.getElementById('toCurrency').value;
+            const amount = parseFloat(document.getElementById('amount').value) || 0;
+
+            if (!from || !to || amount <= 0) {
+                document.getElementById('result').innerHTML = 'Completa todos los campos';
+                return;
+            }
+
+            document.getElementById('result').innerHTML = '<span class="loading">Calculando...</span>';
+
+            try {
+                let fromPrice = 1, toPrice = 1;
+
+                if (!fiats.includes(from)) {
+                    const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${from}&vs_currencies=usd`);
+                    const data = await res.json();
+                    fromPrice = data[from]?.usd || 0;
+                }
+
+                if (!fiats.includes(to)) {
+                    const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${to}&vs_currencies=usd`);
+                    const data = await res.json();
+                    toPrice = data[to]?.usd || 0;
+                }
+
+                const result = amount * (fromPrice / toPrice);
+                const fromName = document.querySelector(`#fromCurrency option[value="${from}"]`)?.textContent || from.toUpperCase();
+                const toName = document.querySelector(`#toCurrency option[value="${to}"]`)?.textContent || to.toUpperCase();
+
+                document.getElementById('result').innerHTML = 
+                    `<strong>${amount} ${fromName}</strong><br>= <strong>${result.toFixed(8)}</strong> ${toName}`;
+
+                gtag('event', 'conversion', { from, to, amount, result: result.toFixed(8) });
+            } catch (error) {
+                document.getElementById('result').innerHTML = 'Error. Intenta de nuevo.';
+            }
+        }
+
+        loadCurrencies();
+    </script>
+</body>
+</html>{
+  "name": "CryptoCalc - Conversor Cripto",
+  "short_name": "CryptoCalc",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#007bff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}const CACHE = 'cryptocalc-v1';
+const FILES = ['/', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+
+self.addEventListener('install', e => {
+    e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
+});
+
+self.addEventListener('fetch', e => {
+    e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+});
